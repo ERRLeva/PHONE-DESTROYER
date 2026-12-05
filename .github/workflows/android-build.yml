@@ -1,0 +1,49 @@
+name: Build PHONE DESTROYER Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/android-build.yml'
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    if: ${{ secrets.UNITY_LICENSE != '' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: 6000.3.29f1
+          targetPlatform: Android
+          buildMethod: PhoneDestroyer.Editor.ProjectBootstrap.BuildAndroid
+          allowDirtyBuild: true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHONE-DESTROYER-Android-APK
+          path: Builds/Android/PHONE-DESTROYER.apk
+          if-no-files-found: error
+
+  license-not-configured:
+    name: Explain missing Unity license
+    runs-on: ubuntu-latest
+    if: ${{ secrets.UNITY_LICENSE == '' }}
+    steps:
+      - name: Show setup requirement
+        run: |
+          echo "APK build skipped: add a Unity Personal license as the UNITY_LICENSE repository secret."
+          echo "See Docs/ANDROID-BUILD.md for the required setup."
