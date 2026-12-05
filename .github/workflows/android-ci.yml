@@ -1,0 +1,125 @@
+name: PHONE DESTROYER Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Why this validation run was started'
+        required: false
+        default: 'Manual validation'
+        type: string
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-destroyer-godot-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test:
+    name: Validate, export and launch Android build
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare build cache directory
+        run: mkdir -p build
+
+      - name: Restore successful APK for this commit
+        id: apk-cache
+        uses: actions/cache@v4
+        with:
+          path: build/PHONE-DESTROYER.apk
+          key: phone-destroyer-godot-4.7.2-${{ github.sha }}
+
+      - name: Download Godot 4.7.2 stable
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q Godot_v4.7.2-stable_linux.x86_64.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          sudo mv Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Import project resources
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: godot --headless --editor --path . --quit
+
+      - name: Run prototype scene smoke test
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: godot --headless --path . --script res://Scripts/ci_smoke_test.gd
+
+      - name: Set up Java 17
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: |
+          sdkmanager --install "platform-tools" "build-tools;35.0.1" "platforms;android-35" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;28.1.13356709"
+          yes | sdkmanager --licenses
+
+      - name: Download Godot export templates
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q Godot_v4.7.2-stable_export_templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+
+      - name: Configure Godot Android SDK paths
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Import project for Android export
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Android debug APK
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: |
+          godot --headless --path . --export-debug "Android" build/PHONE-DESTROYER.apk
+          test -s build/PHONE-DESTROYER.apk
+
+      - name: Install and launch on Android emulator
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install build/PHONE-DESTROYER.apk
+            adb shell monkey -p com.errleva.phonedestroyer 1
+            sleep 12
+            adb shell pidof com.errleva.phonedestroyer
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHONE-DESTROYER-Android-APK
+          path: build/PHONE-DESTROYER.apk
+          if-no-files-found: error
+          retention-days: 14
