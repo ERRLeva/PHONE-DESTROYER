@@ -5,11 +5,21 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Why this validation run was started'
+        required: false
+        default: 'Manual validation'
+        type: string
   schedule:
     - cron: '*/15 * * * *'
 
 permissions:
   contents: read
+
+concurrency:
+  group: phone-destroyer-godot-ci-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-test:
