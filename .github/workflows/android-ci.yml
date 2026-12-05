@@ -66,6 +66,8 @@ jobs:
       - name: Set up Android SDK
         if: steps.apk-cache.outputs.cache-hit != 'true'
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android build components
         if: steps.apk-cache.outputs.cache-hit != 'true'
