@@ -26,8 +26,16 @@ func _run_checks() -> void:
 		push_error("First-person camera is missing.")
 		quit(1)
 		return
-	if phone.get_node_or_null("CollisionShape3D") == null:
-		push_error("Smartphone physics collider is missing.")
+
+	# Check the collider by its actual node type instead of relying on an
+	# automatically assigned node name, which can vary when siblings exist.
+	var has_phone_collider := false
+	for child in phone.get_children():
+		if child is CollisionShape3D and child.shape != null:
+			has_phone_collider = true
+			break
+	if not has_phone_collider:
+		push_error("Smartphone physics collider is missing or has no shape.")
 		quit(1)
 		return
 
