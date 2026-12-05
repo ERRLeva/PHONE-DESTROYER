@@ -31,9 +31,9 @@ namespace PhoneDestroyer
 
         private Material MakeMaterial(string label, Color color)
         {
-            var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            if (material.shader == null || material.shader.name.Contains("InternalError"))
-                material.shader = Shader.Find("Standard");
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            var material = new Material(shader);
             material.name = label;
             material.color = color;
             return material;
