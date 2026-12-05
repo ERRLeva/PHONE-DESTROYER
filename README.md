@@ -1,51 +1,49 @@
 # PHONE DESTROYER
 
-A realistic 3D smartphone simulation game for Android, built with **Unity**.
+A 3D smartphone simulation game for Android, developed with **Godot 4**.
 
-Players explore apartments, stairwells and outdoor locations, collect and interact with phones, use different mobile operating systems, customize their living space, and discover detailed device models.
+## Current development
 
-## Development status
+The project has moved from the initial Unity experiment to Godot. The current prototype contains a generated apartment interior, first-person movement, a smartphone rigid body, and pickup/release/throw gameplay interactions.
 
-**Early development — project setup**
+**Engine:** Godot 4.7.2 stable  
+**Language:** GDScript  
+**Renderer:** Compatibility (mobile-friendly starting point)  
+**Target:** Android
 
-The repository is being prepared for a Unity project. The playable game and Android APK do not exist yet. Development will happen in small, testable milestones.
+## Current milestone
 
-## Planned features
+- [x] Godot project foundation
+- [x] Apartment blockout and lighting
+- [x] First-person camera and touch look/movement
+- [x] Prototype 3D smartphone
+- [x] Pickup, release and game-only throw
+- [x] GitHub Actions headless validation
+- [ ] Automated validation passes
+- [ ] Android debug APK export
+- [ ] Real-device installation and launch test
 
-- First-person 3D exploration
-- Interactive apartments, stairwells and outdoor areas
-- Collectible smartphones from multiple manufacturers and generations
-- Distinct simulated mobile interfaces and operating-system styles
-- Context-sensitive object interaction
-- Configurable graphics for a range of Android devices
-- Realistic-feeling object physics and sound design
-- In-game camera, gallery, music and file-import features, subject to Android permissions and supported formats
-- A workshop, collection system and in-game currency
-- Apartments that can be changed or replaced, plus purchasable houses
+## Controls
 
-## First playable milestone
+- Desktop: WASD to move, mouse to look.
+- Touch: left side drag to move, right side drag to look.
+- On-screen buttons: pick up, release, throw.
 
-1. Create and validate the Unity Android project.
-2. Add a small test apartment.
-3. Add one interactive 3D smartphone.
-4. Implement first-person camera and basic interaction.
-5. Add safe, game-only object physics.
-6. Build and test the first Android APK.
+## Build and checks
 
-## Repository structure
+The GitHub Actions workflow downloads the official Godot 4.7.2 stable editor, imports project resources, and starts the main scene headlessly.
 
-- `Assets/Scenes` — Unity scenes
-- `Assets/Scripts` — C# gameplay code
-- `Assets/Models` — 3D models and related assets
-- `Assets/Materials` — materials and textures
-- `Assets/Audio` — sound effects and music assets
-- `Assets/UI` — menus and interface assets
-- `Docs` — design notes and development roadmap
+Android export will be added as a separate CI milestone. A successful source commit or headless check is not the same as a tested Android APK.
 
-## Build
+## Repository layout
 
-The Android build pipeline will be added after the Unity Editor version and project settings are established. A successful GitHub commit does not by itself mean an APK has been built or tested.
+- `Scenes/` — Godot scenes
+- `Scripts/` — GDScript gameplay
+- `Docs/` — design and roadmap
+- `.github/workflows/` — automated validation and build jobs
+
+No third-party game assets are required for the initial prototype; the first room and phone are generated from primitive meshes.
 
 ## License
 
-No open-source license has been selected yet. All rights to the project remain with its owner unless a license is added.
+No open-source license has been selected. All rights to the project remain with its owner unless a license is added.
