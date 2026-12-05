@@ -87,7 +87,7 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color, solid: bool 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(0, 0.15, -2.6)
+	player.position = Vector3(0, 0.15, 2.7)
 	player.set_script(PLAYER_SCRIPT)
 	add_child(player)
 
