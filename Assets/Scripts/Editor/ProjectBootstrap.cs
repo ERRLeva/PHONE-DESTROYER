@@ -12,6 +12,17 @@ namespace PhoneDestroyer.Editor
     {
         public const string ScenePath = "Assets/Scenes/ApartmentPrototype.unity";
 
+        static ProjectBootstrap()
+        {
+            EditorApplication.delayCall += EnsurePrototypeSceneExists;
+        }
+
+        private static void EnsurePrototypeSceneExists()
+        {
+            if (!Application.isBatchMode && !File.Exists(ScenePath))
+                GenerateScene();
+        }
+
         [MenuItem("PHONE DESTROYER/Generate Prototype Scene")]
         public static void GenerateScene()
         {
