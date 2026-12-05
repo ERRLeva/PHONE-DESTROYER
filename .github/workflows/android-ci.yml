@@ -104,6 +104,14 @@ jobs:
           godot --headless --path . --export-debug "Android" build/PHONE-DESTROYER.apk
           test -s build/PHONE-DESTROYER.apk
 
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHONE-DESTROYER-Android-APK
+          path: build/PHONE-DESTROYER.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Install and launch on Android emulator
         if: steps.apk-cache.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@v2
@@ -117,11 +125,3 @@ jobs:
             adb shell monkey -p com.errleva.phonedestroyer 1
             sleep 12
             adb shell pidof com.errleva.phonedestroyer
-
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: PHONE-DESTROYER-Android-APK
-          path: build/PHONE-DESTROYER.apk
-          if-no-files-found: error
-          retention-days: 14
