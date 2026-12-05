@@ -14,8 +14,15 @@ jobs:
   build-android:
     name: Build Android APK
     runs-on: ubuntu-latest
-    if: ${{ secrets.UNITY_LICENSE != '' }}
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
     steps:
+      - name: Check Unity license secret
+        if: ${{ env.UNITY_LICENSE == '' }}
+        run: |
+          echo "::error::UNITY_LICENSE repository secret is missing. Follow Docs/ANDROID-BUILD.md."
+          exit 1
+
       - name: Check out repository
         uses: actions/checkout@v4
         with:
@@ -37,13 +44,3 @@ jobs:
           name: PHONE-DESTROYER-Android-APK
           path: Builds/Android/PHONE-DESTROYER.apk
           if-no-files-found: error
-
-  license-not-configured:
-    name: Explain missing Unity license
-    runs-on: ubuntu-latest
-    if: ${{ secrets.UNITY_LICENSE == '' }}
-    steps:
-      - name: Show setup requirement
-        run: |
-          echo "APK build skipped: add a Unity Personal license as the UNITY_LICENSE repository secret."
-          echo "See Docs/ANDROID-BUILD.md for the required setup."
