@@ -1,5 +1,7 @@
 # PHONE DESTROYER
 
+[![Godot CI](https://github.com/ERRLeva/PHONE-DESTROYER/actions/workflows/godot-ci.yml/badge.svg)](https://github.com/ERRLeva/PHONE-DESTROYER/actions/workflows/godot-ci.yml)
+
 A 3D smartphone simulation game for Android, developed with **Godot 4**.
 
 ## Current development
@@ -19,9 +21,10 @@ The project has moved from the initial Unity experiment to Godot. The current pr
 - [x] Prototype 3D smartphone
 - [x] Pickup, release and game-only throw
 - [x] GitHub Actions headless validation
-- [ ] Automated validation passes
-- [ ] Android debug APK export
-- [ ] Real-device installation and launch test
+- [ ] Automated Godot scene validation passes
+- [ ] Android debug APK export passes
+- [ ] Android emulator installation and launch test passes
+- [ ] Real-device visual/gameplay check
 
 ## Controls
 
@@ -31,9 +34,7 @@ The project has moved from the initial Unity experiment to Godot. The current pr
 
 ## Build and checks
 
-The GitHub Actions workflow downloads the official Godot 4.7.2 stable editor, imports project resources, and starts the main scene headlessly.
-
-Android export will be added as a separate CI milestone. A successful source commit or headless check is not the same as a tested Android APK.
+The GitHub Actions workflow downloads the official Godot 4.7.2 stable editor, imports project resources, and runs a scene smoke test. A separate job exports a debug APK, then an Android emulator job installs and launches it. A successful emulator check still does not replace a visual test on a physical device.
 
 ## Repository layout
 
