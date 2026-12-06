@@ -36,11 +36,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rotate_view(event.relative)
 	elif event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x < get_viewport().size.x * 0.48 and move_touch_id == -1:
+			var screen_size := get_viewport().get_visible_rect().size
+			# Movement is only controlled from the dedicated lower-left zone.
+			# Camera look is only controlled from the right half of the screen.
+			var in_move_zone := event.position.x <= screen_size.x * 0.45 and event.position.y >= screen_size.y * 0.42
+			var in_look_zone := event.position.x >= screen_size.x * 0.55
+			if in_move_zone and move_touch_id == -1:
 				move_touch_id = event.index
 				move_touch_origin = event.position
 				move_touch_current = event.position
-			elif event.position.x >= get_viewport().size.x * 0.48 and touch_look_id == -1:
+			elif in_look_zone and touch_look_id == -1:
 				touch_look_id = event.index
 		else:
 			if event.index == move_touch_id:
