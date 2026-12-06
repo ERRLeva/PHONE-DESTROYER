@@ -3,6 +3,7 @@ extends CharacterBody3D
 const MOVE_SPEED := 3.8
 const LOOK_SENSITIVITY := 0.004
 const GRAVITY := 18.0
+const JUMP_VELOCITY := 6.5
 const REACH := 2.8
 const THROW_IMPULSE := 4.5
 
@@ -51,8 +52,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			move_touch_current = event.position
 		elif event.index == touch_look_id:
 			_rotate_view(event.relative)
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif event.keycode == KEY_SPACE:
+			jump()
 
 func _rotate_view(delta: Vector2) -> void:
 	rotate_y(-delta.x * LOOK_SENSITIVITY)
@@ -69,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * MOVE_SPEED
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	else:
+	elif velocity.y < 0.0:
 		velocity.y = -0.15
 	move_and_slide()
 
@@ -77,6 +81,10 @@ func _physics_process(delta: float) -> void:
 		var target := camera.global_position + -camera.global_basis.z * 0.62 + camera.global_basis.x * 0.25 - camera.global_basis.y * 0.20
 		held_phone.global_position = held_phone.global_position.lerp(target, delta * 15.0)
 		held_phone.global_rotation = held_phone.global_rotation.lerp(camera.global_rotation, delta * 12.0)
+
+func jump() -> void:
+	if is_on_floor():
+		velocity.y = JUMP_VELOCITY
 
 func try_pickup() -> bool:
 	if held_phone != null:
