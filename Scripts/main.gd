@@ -174,6 +174,33 @@ func _build_hud() -> void:
 	jump_button.custom_minimum_size = Vector2(154, 70)
 	layer.add_child(jump_button)
 	jump_button.pressed.connect(_on_jump)
+
+	# Visible hint for the dedicated movement touch zone (lower-left).
+	var move_zone := PanelContainer.new()
+	move_zone.name = "MovementZone"
+	move_zone.anchor_left = 0.0
+	move_zone.anchor_top = 1.0
+	move_zone.anchor_right = 0.0
+	move_zone.anchor_bottom = 1.0
+	move_zone.offset_left = 22
+	move_zone.offset_top = -164
+	move_zone.offset_right = 164
+	move_zone.offset_bottom = -22
+	move_zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var zone_style := StyleBoxFlat.new()
+	zone_style.bg_color = Color(0.12, 0.16, 0.20, 0.42)
+	zone_style.border_color = Color(0.78, 0.86, 0.92, 0.7)
+	zone_style.set_border_width_all(2)
+	zone_style.set_corner_radius_all(71)
+	move_zone.add_theme_stylebox_override("panel", zone_style)
+	var move_hint := Label.new()
+	move_hint.text = "ДВИЖЕНИЕ"
+	move_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	move_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	move_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	move_zone.add_child(move_hint)
+	layer.add_child(move_zone)
+
 	_update_buttons()
 
 func _make_button(caption: String) -> Button:
