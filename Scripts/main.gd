@@ -9,6 +9,7 @@ var status_label: Label
 var pickup_button: Button
 var drop_button: Button
 var throw_button: Button
+var jump_button: Button
 
 func _ready() -> void:
 	_build_world()
@@ -35,7 +36,7 @@ func _build_world() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	_box("Wood floor", Vector3(0, -0.12, 0), Vector3(8, 0.24, 8), Color(0.34, 0.21, 0.13))
+	_box("Ground floor and outdoor area", Vector3(0, -0.12, -10), Vector3(40, 0.24, 40), Color(0.34, 0.21, 0.13))
 	_box("Ceiling", Vector3(0, 3.12, 0), Vector3(8, 0.18, 8), Color(0.91, 0.89, 0.83), false)
 	_box("Back wall", Vector3(0, 1.5, 4), Vector3(8, 3, 0.18), Color(0.78, 0.75, 0.68))
 	_box("Left wall", Vector3(-4, 1.5, 0), Vector3(0.18, 3, 8), Color(0.80, 0.77, 0.70))
@@ -160,6 +161,19 @@ func _build_hud() -> void:
 	pickup_button.pressed.connect(_on_pickup)
 	drop_button.pressed.connect(_on_drop)
 	throw_button.pressed.connect(_on_throw)
+	jump_button = _make_button("ПРЫЖОК")
+	jump_button.name = "JumpButton"
+	jump_button.anchor_left = 1.0
+	jump_button.anchor_top = 1.0
+	jump_button.anchor_right = 1.0
+	jump_button.anchor_bottom = 1.0
+	jump_button.offset_left = -178
+	jump_button.offset_top = -104
+	jump_button.offset_right = -24
+	jump_button.offset_bottom = -34
+	jump_button.custom_minimum_size = Vector2(154, 70)
+	layer.add_child(jump_button)
+	jump_button.pressed.connect(_on_jump)
 	_update_buttons()
 
 func _make_button(caption: String) -> Button:
@@ -175,6 +189,9 @@ func _update_buttons() -> void:
 	pickup_button.visible = not carrying
 	drop_button.visible = carrying
 	throw_button.visible = carrying
+
+func _on_jump() -> void:
+	player.jump()
 
 func _on_pickup() -> void:
 	if player.try_pickup():
