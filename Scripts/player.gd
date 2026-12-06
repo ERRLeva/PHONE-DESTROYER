@@ -39,8 +39,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var screen_size := get_viewport().get_visible_rect().size
 			# Movement is only controlled from the dedicated lower-left zone.
 			# Camera look is only controlled from the right half of the screen.
-			var in_move_zone := event.position.x <= screen_size.x * 0.45 and event.position.y >= screen_size.y * 0.42
-			var in_look_zone := event.position.x >= screen_size.x * 0.55
+			var in_move_zone: bool = event.position.x <= screen_size.x * 0.45 and event.position.y >= screen_size.y * 0.42
+			var in_look_zone: bool = event.position.x >= screen_size.x * 0.55
 			if in_move_zone and move_touch_id == -1:
 				move_touch_id = event.index
 				move_touch_origin = event.position
