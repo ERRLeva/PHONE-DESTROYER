@@ -19,7 +19,8 @@ func _run_checks() -> void:
 	var phone := game.get_node_or_null("Prototype smartphone")
 	var hud := game.get_node_or_null("Mobile HUD")
 	var jump_button := game.get_node_or_null("Mobile HUD/JumpButton")
-	if player == null or phone == null or hud == null or jump_button == null:
+	var movement_zone := game.get_node_or_null("Mobile HUD/MovementZone")
+	if player == null or phone == null or hud == null or jump_button == null or movement_zone == null:
 		push_error("Prototype scene is missing its player, smartphone, or HUD.")
 		quit(1)
 		return
@@ -44,5 +45,5 @@ func _run_checks() -> void:
 		push_error("Player jump action is missing.")
 		quit(1)
 		return
-	print("PHONE DESTROYER smoke test passed: apartment, outdoor ground, player camera, jump button, phone physics, and HUD are present.")
+	print("PHONE DESTROYER smoke test passed: apartment, outdoor ground, player camera, separate movement zone, jump button, phone physics, and HUD are present.")
 	quit(0)
